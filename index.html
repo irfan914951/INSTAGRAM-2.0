@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Instagram 2.0</title>
+<style>
+  :root{
+    --bg:#ffffff; --text:#111; --muted:#666; --card:#fff; --accent:#0095f6;
+  }
+  .dark{--bg:#0b0b0d; --text:#e6e6e6; --muted:#aaa; --card:#121212; --accent:#3897f0;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;background:var(--bg);color:var(--text);transition:background .25s,color .25s}
+  header{height:56px;border-bottom:1px solid rgba(0,0,0,0.06);display:flex;align-items:center;justify-content:center;position:sticky;top:0;background:var(--bg);z-index:5}
+  header h1{font-size:18px;margin:0;font-weight:600}
+  .container{max-width:640px;margin:0 auto;padding:14px}
+  /* Feed */
+  .post{background:var(--card);border-radius:10px;padding:10px;margin:14px 0;border:1px solid rgba(0,0,0,0.04)}
+  .post .meta{display:flex;align-items:center;gap:10px}
+  .avatar{width:44px;height:44px;border-radius:50%;object-fit:cover}
+  .meta .name{font-weight:600}
+  .post img.main{width:100%;height:auto;border-radius:8px;margin-top:10px}
+  .icons{display:flex;gap:12px;padding:8px 2px;color:var(--muted)}
+  .icons button{background:none;border:0;font-size:18px;cursor:pointer;color:var(--muted)}
+  /* Profile */
+  .profile{display:flex;gap:16px;align-items:center;padding:10px}
+  .profile .stats{display:flex;gap:14px}
+  .coins{margin-top:8px;font-weight:700}
+  .withdraw{background:var(--accent);color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
+  /* Bottom nav */
+  nav.bottom{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,0.08);border-radius:34px;padding:8px 16px;display:flex;gap:18px;z-index:10}
+  nav.bottom a{display:inline-block;text-decoration:none;color:var(--muted);font-size:20px}
+  nav.bottom a.active{color:var(--text)}
+  /* Settings */
+  .setting-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(0,0,0,0.04)}
+  .switch{position:relative;width:52px;height:28px}
+  .switch input{display:none}
+  .slider{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:999px;background:#cfcfcf;transition:.22s}
+  .slider:before{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.22s}
+  input:checked + .slider{background:var(--accent)}
+  input:checked + .slider:before{transform:translateX(24px)}
+  /* responsive */
+  @media(min-width:700px){
+    body{background:#f3f4f6}
+    .container{margin-top:24px}
+    nav.bottom{display:none}
+  }
+  .hidden{display:none}
+  .center{display:flex;justify-content:center;align-items:center}
+  .muted{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+  <header><h1>Instagram 2.0</h1></header>
+
+  <main class="container" id="page-home">
+    <!-- Home feed -->
+    <section>
+      <div class="post">
+        <div class="meta">
+          <img class="avatar" src="https://placekitten.com/80/80" alt="avatar">
+          <div>
+            <div class="name">@irfan</div>
+            <div class="muted">2 hrs ago</div>
+          </div>
+        </div>
+        <img class="main" src="https://placekitten.com/640/480" alt="post">
+        <div class="icons">
+          <button onclick="like(this)">❤️ <span class="likecount">234</span></button>
+          <button onclick="comment()">💬 <span>18</span></button>
+        </div>
+      </div>
+
+      <div class="post">
+        <div class="meta">
+          <img class="avatar" src="https://placekitten.com/81/81" alt="avatar">
+          <div>
+            <div class="name">@mystory</div>
+            <div class="muted">5 hrs ago</div>
+          </div>
+        </div>
+        <img class="main" src="https://placekitten.com/641/480" alt="post">
+        <div class="icons">
+          <button onclick="like(this)">❤️ <span class="likecount">145</span></button>
+          <button onclick="comment()">💬 <span>12</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Profile Page -->
+  <main class="container hidden" id="page-profile">
+    <section class="profile">
+      <img class="avatar" src="https://placekitten.com/150/150" alt="avatar">
+      <div>
+        <div style="font-weight:700;font-size:18px">@irfan</div>
+        <div class="stats muted">
+          <div><strong>12</strong><div class="muted">Posts</div></div>
+          <div style="margin-left:12px"><strong>1203</strong><div class="muted">Followers</div></div>
+          <div style="margin-left:12px"><strong>423</strong><div class="muted">Following</div></div>
+        </div>
+        <div class="coins">Coins: <span id="coinCount">1200</span></div>
+        <div style="margin-top:8px">
+          <button class="withdraw" onclick="withdraw()">Withdraw ₹</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <!-- sample grid -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">
+        <img src="https://placekitten.com/201/201" style="width:100%;border-radius:6px">
+        <img src="https://placekitten.com/202/202" style="width:100%;border-radius:6px">
+        <img src="https://placekitten.com/203/203" style="width:100%;border-radius:6px">
+        <img src="https://placekitten.com/204/204" style="width:100%;border-radius:6px">
+        <img src="https://placekitten.com/205/205" style="width:100%;border-radius:6px">
+        <img src="https://placekitten.com/206/206" style="width:100%;border-radius:6px">
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Page -->
+  <main class="container hidden" id="page-settings">
+    <section>
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:600">Dark Mode</div>
+          <div class="muted">Turn ON/OFF (same as Instagram setting)</div>
+        </div>
+        <label class="switch">
+          <input id="darkToggle" type="checkbox">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:600">Account</div>
+          <div class="muted">(Demo) No login yet</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- bottom nav -->
+  <nav class="bottom">
+    <a href="#" id="nav-home" class="active" onclick="show('home')">🏠</a>
+    <a href="#" id="nav-profile" onclick="show('profile')">👤</a>
+    <a href="#" id="nav-settings" onclick="show('settings')">⚙️</a>
+  </nav>
+
+<script>
+  // navigation
+  function show(page){
+    document.getElementById('page-home').classList.add('hidden');
+    document.getElementById('page-profile').classList.add('hidden');
+    document.getElementById('page-settings').classList.add('hidden');
+    document.getElementById('nav-home').classList.remove('active');
+    document.getElementById('nav-profile').classList.remove('active');
+    document.getElementById('nav-settings').classList.remove('active');
+
+    if(page==='home'){ document.getElementById('page-home').classList.remove('hidden'); document.getElementById('nav-home').classList.add('active') }
+    if(page==='profile'){ document.getElementById('page-profile').classList.remove('hidden'); document.getElementById('nav-profile').classList.add('active') }
+    if(page==='settings'){ document.getElementById('page-settings').classList.remove('hidden'); document.getElementById('nav-settings').classList.add('active') }
+  }
+
+  // likes (frontend demo)
+  function like(btn){
+    const span = btn.querySelector('.likecount');
+    let n = parseInt(span.textContent||'0',10);
+    n++; span.textContent = n;
+    btn.style.color = 'var(--accent)';
+    // optionally add coin reward here (demo)
+    awardCoins(1); // give 1 coin per like action (demo)
+  }
+  function comment(){ alert('Comment UI demo') }
+
+  // coins (frontend demo)
+  function awardCoins(amount){
+    const el = document.getElementById('coinCount');
+    let c = parseInt(el.textContent||'0',10);
+    // daily cap demo stored in localStorage
+    const today = new Date().toISOString().slice(0,10);
+    const savedDay = localStorage.getItem('coinDay') || '';
+    if(savedDay !== today){ localStorage.setItem('coinDay', today); localStorage.setItem('coinToday', '0'); }
+    let todayCoins = parseInt(localStorage.getItem('coinToday')||'0',10);
+    const maxPerDay = 50;
+    if(todayCoins >= maxPerDay){ if(!alert) alert('Aaj ke 50 coin limit poori ho gayi'); return; }
+    const give = Math.min(amount, maxPerDay - todayCoins);
+    c += give; todayCoins += give;
+    el.textContent = c;
+    localStorage.setItem('coinToday', String(todayCoins));
+    localStorage.setItem('coinTotal', String(c));
+  }
+  // withdraw demo
+  function withdraw(){
+    const coins = parseInt(document.getElementById('coinCount').textContent||'0',10);
+    if(coins < 10000){ alert('Withdraw ke liye 10,000 coins chahiye (demo). Tumhare paas: ' + coins); return; }
+    const upi = prompt('Enter your UPI id (demo):');
+    if(!upi) return alert('UPI required');
+    // create withdraw request (demo)
+    alert('Withdraw request submitted. Admin will review (demo). UPI: ' + upi);
+    // in real app: create withdrawRequests doc in Firestore
+  }
+
+  // dark mode (settings)
+  const toggle = document.getElementById('darkToggle');
+  function applyDarkMode(on){
+    if(on){ document.documentElement.classList.add('dark'); localStorage.setItem('darkMode','1') }
+    else{ document.documentElement.classList.remove('dark'); localStorage.removeItem('darkMode') }
+  }
+  toggle.addEventListener('change', ()=>applyDarkMode(toggle.checked));
+  // init
+  (function(){
+    // restore coins demo
+    const tot = localStorage.getItem('coinTotal');
+    if(tot) document.getElementById('coinCount').textContent = tot;
+    // restore dark
+    const dm = localStorage.getItem('darkMode');
+    if(dm){ toggle.checked = true; applyDarkMode(true) }
+  })();
+</script>
+</body>
+</html>
+
